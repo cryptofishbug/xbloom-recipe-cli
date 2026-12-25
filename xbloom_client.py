@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 from urllib.request import Request, urlopen
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 # RSA public key (1024-bit, X.509/PKCS#8 DER, base64)
 RSA_PUBLIC_KEY_B64 = (
@@ -118,8 +118,12 @@ def _post(endpoint: str, body: str | dict, is_encrypted: bool = True) -> dict[st
 def parse_share_id(share_url_or_id: str) -> str:
     """Extract the tableIdOfRSA from a share URL or raw id string."""
     s = share_url_or_id.strip()
-    if "id=" in s:
-        s = s.split("id=")[-1].split("&")[0]
+    query = urlsplit("?" + s if s.startswith("id=") else s).query
+    # These IDs use literal '+' characters, which form-style parsing turns into spaces.
+    for field in query.split("&"):
+        key, separator, value = field.partition("=")
+        if separator and key == "id":
+            return unquote(value)
     return unquote(s)
 
 
