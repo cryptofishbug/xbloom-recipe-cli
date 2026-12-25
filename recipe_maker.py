@@ -136,9 +136,10 @@ def cmd_create(args: argparse.Namespace) -> int:
         print(f"Error: {resp.get('info', resp)}", file=sys.stderr)
         return 1
 
-    print(f"Created! tableId={resp.get('tableId')}, version={resp.get('theVersion')}")
     if args.json:
         print(json.dumps(resp, ensure_ascii=False, indent=2))
+    else:
+        print(f"Created! tableId={resp.get('tableId')}, version={resp.get('theVersion')}")
     return 0
 
 
